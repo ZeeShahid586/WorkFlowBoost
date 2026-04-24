@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WorkFlowBoost | Agency Project Management</title>
+    <!-- Google Fonts & Simple CSS Reset -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #F8F9FA;
+            color: #212529;
+            line-height: 1.5;
+        }
+
+        /* Design system tokens */
+        :root {
+            --primary: #2D6A4F;
+            --primary-dark: #1B4D3E;
+            --cta: #F4A261;
+            --cta-dark: #E76F51;
+            --gray-100: #F8F9FA;
+            --gray-200: #E9ECEF;
+            --gray-600: #6C757D;
+            --gray-800: #343A40;
+            --danger: #E63946;
+            --success: #2A9D8F;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --space-xs: 8px;
+            --space-sm: 16px;
+            --space-md: 24px;
+            --space-lg: 32px;
+        }
+
+        /* Layout */
+        .app-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: var(--space-md);
+        }
+
+        /* Header */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            padding-bottom: var(--space-sm);
+            border-bottom: 1px solid var(--gray-200);
+        }
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.3px;
+        }
+        .nav-links {
+            display: flex;
+            gap: var(--space-md);
+            align-items: center;
+        }
+        .nav-link {
+            font-weight: 500;
+            color: var(--gray-800);
+            cursor: pointer;
+            transition: 0.2s;
+            background: none;
+            border: none;
+            font-size: 0.95rem;
+        }
+        .nav-link.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 4px;
+        }
+        .upgrade-badge {
+            background: var(--cta);
+            color: #1e1e2a;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .upgrade-badge:hover {
+            background: var(--cta-dark);
+            transform: scale(0.98);
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Dashboard grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: var(--space-md);
+            margin-top: var(--space-sm);
+        }
+        .card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            transition: all 0.2s;
+        }
+        .card-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: var(--space-sm);
+            display: flex;
+            justify-content: space-between;
+        }
+        .task-item {
+            background: var(--gray-100);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-xs);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            transition: 0.1s;
+        }
+        .task-info {
+            flex: 1;
+        }
+        .task-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .task-meta {
+            font-size: 0.7rem;
+            color: var(--gray-600);
+        }
+        .timer-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: 0.1s;
+        }
+        .icon-btn:hover {
+            background: var(--gray-200);
+        }
+        .btn-primary-sm {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--gray-600);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+        .blocked-task {
+            border-left: 4px solid var(--danger);
+        }
+        .empty-state {
+            text-align: center;
+            padding: var(--space-lg);
+            color: var(--gray-600);
+        }
+        /* Onboarding Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .onboarding-card {
+            background: white;
+            max-width: 460px;
+            width: 90%;
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .step-indicator {
+            display: flex;
+            gap: 8px;
+            margin-bottom: var(--space-md);
+        }
+        .step-dot {
+            height: 6px;
+            flex:1;
+            background: var(--gray-200);
+            border-radius: 4px;
+        }
+        .step-dot.active {
+            background: var(--primary);
+        }
+        .form-group {
+            margin-bottom: var(--space-md);
+        }
+        label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 6px;
+        }
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+            font-family: inherit;
+        }
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: var(--space-md);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .toast-notification {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1e1e2a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 1100;
+            animation: fadeInUp 0.3s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .upgrade-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .upgrade-plan {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            text-align: center;
+        }
+        .hidden {
+            display: none !important;
+        }
+        @media (max-width: 680px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .main-header { flex-direction: column; align-items: stretch; }
+        }
+        .success-text { color: var(--success); font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+    <div class="main-header">
+        <div class="logo">⚡ WorkFlowBoost</div>
+        <div class="nav-links">
+            <button class="nav-link active" data-tab="dashboard">My Work</button>
+            <button class="nav-link" data-tab="projects">All Projects</button>
+            <button class="nav-link" data-tab="reports">Reports</button>
+            <button class="upgrade-badge" id="upgradeNavBtn">✨ Upgrade to Pro</button>
+            <div class="avatar">EM</div>
+        </div>
+    </div>
+
+    <!-- Dashboard View (My Work) -->
+    <div id="dashboardView">
+        <div style="margin-bottom: var(--space-md); display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="font-weight: 600;">Good afternoon, Emily</h2>
+            <div style="font-size: 0.85rem; background: var(--gray-200); padding: 6px 12px; border-radius: 40px;">📅 Apr 10–16</div>
+        </div>
+        <div class="dashboard-grid">
+            <!-- Assigned to me -->
+            <div class="card">
+                <div class="card-title">📋 Assigned to me <span style="font-size:0.75rem;">(3 tasks)</span></div>
+                <div id="assignedTasksList"></div>
+            </div>
+            <!-- Blocked tasks -->
+            <div class="card">
+                <div class="card-title">⚠️ Blocked tasks <span style="font-size:0.75rem;">(1)</span></div>
+                <div id="blockedTasksList"></div>
+            </div>
+            <!-- Recent time entries -->
+            <div class="card">
+                <div class="card-title">⏱️ Recent time entries</div>
+                <div id="recentTimeList"></div>
+                <button class="btn-outline" style="margin-top:12px; width:100%;" id="viewAllTimeBtn">View all logs</button>
+            </div>
+        </div>
+        <!-- Priority task section with inline timer demo -->
+        <div class="card" style="margin-top: var(--space-md);">
+            <div class="card-title">🔥 Priority Task - Hero banner design</div>
+            <div id="priorityTaskCard" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <div><strong>Client X website</strong> · Due: Apr 12 · Assignee: Priya</div>
+                <div class="timer-group">
+                    <button class="icon-btn" id="startTimerBtn">▶ Start timer</button>
+                    <button class="icon-btn" id="logTimeBtn">✓ Log time</button>
+                    <span id="timerDisplay" style="font-family: monospace; font-size: 0.8rem;">0s</span>
+                </div>
+            </div>
+            <div id="lastEntryMsg" class="success-text" style="margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <!-- All Projects View (Simplified) -->
+    <div id="projectsView" class="hidden">
+        <div class="card"><div class="card-title">🏢 All Agency Projects</div>
+        <ul style="list-style: none;">
+            <li style="padding: 12px 0; border-bottom:1px solid var(--gray-200);">🎨 Client X Website — 12 tasks · 45% completed</li>
+            <li style="padding: 12px 0; border-bottom:1px solid var(--gray-200);">📱 Mobile App Redesign — 8 tasks · 70% completed</li>
+            <li style="padding: 12px 0;">⚙️ Internal CRM — 3 tasks · 20% completed</li>
+        </ul>
+        </div>
+    </div>
+
+    <!-- Reports View -->
+    <div id="reportsView" class="hidden">
+        <div class="card"><div class="card-title">📊 Team Productivity Report</div>
+        <p>Last 7 days: 124 logged hours · 3 projects active · On-time delivery 89%</p>
+        <div style="background: var(--gray-200); height: 8px; border-radius: 10px; margin: 16px 0;"><div style="width: 78%; background: var(--primary); height: 8px; border-radius: 10px;"></div></div>
+        <button class="btn-primary-sm">Download full report (PDF)</button>
+        </div>
+    </div>
+</div>
+
+<!-- Onboarding Simulation (First visit detection) -->
+<div id="onboardingModal" class="modal-overlay">
+    <div class="onboarding-card">
+        <div class="step-indicator" id="stepDots">
+            <div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div>
+        </div>
+        <div id="onboardingStepContent">
+            <div style="font-weight: 600; font-size: 1.4rem;">👋 Welcome to WorkFlowBoost</div>
+            <div class="form-group" style="margin-top:20px;">
+                <label>What's your main role?</label>
+                <select id="roleSelect"><option>Agency owner</option><option>Project manager</option><option>Team member</option></select>
+            </div>
+            <div class="form-group">
+                <label>Team size</label>
+                <select id="teamSizeSelect"><option>1-5</option><option>6-20</option><option>21-50</option><option>50+</option></select>
+            </div>
+        </div>
+        <div class="button-group">
+            <button id="skipOnboardingBtn" style="background:none; border:none; color:gray;">Skip all →</button>
+            <button id="nextOnboardingBtn" class="btn-primary">Continue →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DUMMY DATA & STATE ----------
+    let tasksAssigned = [
+        { id: 1, name: "Hero banner design", project: "Client X", due: "Apr 12", timeSpentToday: 0.5, blocked: false },
+        { id: 2, name: "Sprint planning doc", project: "Internal", due: "Apr 11", timeSpentToday: 0, blocked: false },
+        { id: 3, name: "User testing recap", project: "Mobile App", due: "Apr 14", timeSpentToday: 1.2, blocked: false }
+    ];
+    let blockedTasks = [
+        { id: 101, name: "Client logo approval", project: "Client X", reason: "Waiting for client", blocked: true }
+    ];
+    let recentTimeLogs = [
+        { taskName: "Hero banner design", hours: 1.5, date: "Today 10:30 AM" },
+        { taskName: "Sprint planning", hours: 0.75, date: "Yesterday" },
+        { taskName: "Client meeting", hours: 1, date: "Apr 9" }
+    ];
+    let activeTimer = null;
+    let timerSeconds = 0;
+    let timerRunning = false;
+    const priorityTaskId = 1; // Hero banner
+
+    // Helper: Render dashboard
+    function renderDashboard() {
+        // Assigned tasks
+        const assignedContainer = document.getElementById('assignedTasksList');
+        if(assignedContainer) {
+            if(tasksAssigned.length === 0) {
+                assignedContainer.innerHTML = '<div class="empty-state">✨ No tasks. Create your first task →</div>';
+            } else {
+                assignedContainer.innerHTML = tasksAssigned.map(task => `
+                    <div class="task-item">
+                        <div class="task-info"><div class="task-name">${task.name}</div><div class="task-meta">${task.project} · Due ${task.due}</div></div>
+                        <div class="timer-group">
+                            <button class="icon-btn log-time-mini" data-task-id="${task.id}" data-task-name="${task.name}" title="Log time">✓</button>
+                            <span style="font-size:0.7rem;">${task.timeSpentToday > 0 ? task.timeSpentToday + 'h' : ''}</span>
+                        </div>
+                    </div>
+                `).join('');
+                // attach event listeners to dynamic buttons
+                document.querySelectorAll('.log-time-mini').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const taskId = parseInt(btn.dataset.taskId);
+                        const taskName = btn.dataset.taskName;
+                        logTimeForTask(taskId, taskName);
+                    });
+                });
+            }
+        }
+        // Blocked tasks
+        const blockedContainer = document.getElementById('blockedTasksList');
+        if(blockedContainer) {
+            if(blockedTasks.length === 0) {
+                blockedContainer.innerHTML = '<div class="empty-state">🎉 No blocked tasks!</div>';
+            } else {
+                blockedContainer.innerHTML = blockedTasks.map(task => `
+                    <div class="task-item blocked-task">
+                        <div class="task-info"><div class="task-name">🚫 ${task.name}</div><div class="task-meta">${task.reason} · <button class="btn-primary-sm unblock-btn" data-id="${task.id}">Unblock request</button></div></div>
+                    </div>
+                `).join('');
+                document.querySelectorAll('.unblock-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(btn.dataset.id);
+                        blockedTasks = blockedTasks.filter(t => t.id !== id);
+                        showToast("✅ Unblock request sent to project owner!");
+                        renderDashboard();
+                    });
+                });
+            }
+        }
+
+        // Recent time entries
+        const recentContainer = document.getElementById('recentTimeList');
+        if(recentContainer) {
+            if(recentTimeLogs.length === 0) {
+                recentContainer.innerHTML = '<div class="empty-state">⏳ No time logged. Track 1 hour to see your report.</div>';
+            } else {
+                recentContainer.innerHTML = recentTimeLogs.slice(0,3).map(log => `
+                    <div style="font-size:0.85rem; padding: 6px 0;">🕒 ${log.taskName} · ${log.hours} h · ${log.date}</div>
+                `).join('');
+            }
+        }
+
+        // Update priority card last entry message
+        const lastMsgSpan = document.getElementById('lastEntryMsg');
+        const latestLog = recentTimeLogs.find(l => l.taskName === "Hero banner design");
+        if(latestLog) {
+            lastMsgSpan.innerText = `Last entry: ${latestLog.hours}h (${latestLog.date})`;
+        } else {
+            lastMsgSpan.innerText = `No time logged yet. Click "Log time" to start.`;
+        }
+    }
+
+    function logTimeForTask(taskId, taskName) {
+        const hoursToAdd = 0.5;
+        if(taskId === priorityTaskId) {
+            const existing = recentTimeLogs.find(l => l.taskName === taskName);
+            if(existing) {
+                existing.hours += hoursToAdd;
+                existing.date = "Today " + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            } else {
+                recentTimeLogs.unshift({ taskName: taskName, hours: hoursToAdd, date: "Today just now" });
+            }
+            const taskObj = tasksAssigned.find(t => t.id === taskId);
+            if(taskObj) taskObj.timeSpentToday = (taskObj.timeSpentToday || 0) + hoursToAdd;
+            showToast(`✓ Logged ${hoursToAdd}h to "${taskName}"`);
+        } else {
+            showToast(`⏱️ Demo: Logged 0.5h to "${taskName}" (time tracking improved)`);
+            recentTimeLogs.unshift({ taskName: taskName, hours: 0.5, date: "Today" });
+        }
+        renderDashboard();
+    }
+
+    // Timer logic for priority card
+    let timerInterval = null;
+    function updateTimerUI() {
+        const timerDisplay = document.getElementById('timerDisplay');
+        if(timerDisplay) timerDisplay.innerText = `${timerSeconds}s`;
+    }
+    function startTimer() {
+        if(timerRunning) return;
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+            timerSeconds++;
+            updateTimerUI();
+        }, 1000);
+        showToast("⏺ Timer started for 'Hero banner design'");
+    }
+    function stopTimerAndLog() {
+        if(timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        if(timerSeconds > 0) {
+            const hoursLogged = (timerSeconds / 3600);
+            const formatted = hoursLogged.toFixed(2);
+            recentTimeLogs.unshift({ taskName: "Hero banner design", hours: parseFloat(formatted), date: "Today (timer)" });
+            const task = tasksAssigned.find(t => t.id === 1);
+            if(task) task.timeSpentToday = (task.timeSpentToday || 0) + parseFloat(formatted);
+            showToast(`✅ Logged ${formatted} hours from timer`);
+            timerSeconds = 0;
+            updateTimerUI();
+        } else {
+            showToast("No time recorded. Start timer first or use Log time.");
+        }
+        timerRunning = false;
+        renderDashboard();
+    }
+    function manualLogTime() {
+        logTimeForTask(1, "Hero banner design");
+    }
+
+    // Upgrade modal & conversion
+    function showUpgradeModal() {
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'upgrade-modal';
+        modalDiv.innerHTML = `
+            <div class="upgrade-plan">
+                <h3 style="margin-bottom: var(--space-sm);">🚀 Unlock Pro Features</h3>
+                <p>Advanced reporting, unlimited projects, and priority support</p>
+                <button id="confirmUpgradeBtn" style="background: var(--cta); border:none; margin: 16px; padding: 12px 28px; border-radius: 40px; font-weight:bold;">Upgrade now - 30% off first month</button>
+                <button id="closeUpgradeBtn" style="background: none; border:none;">Cancel</button>
+            </div>
+        `;
+        document.body.appendChild(modalDiv);
+        document.getElementById('confirmUpgradeBtn')?.addEventListener('click', () => {
+            showToast("✨ Trial converted! Welcome to Pro. Dashboard updated.");
+            modalDiv.remove();
+            // Simulate conversion event
+            localStorage.setItem('wf_upgraded', 'true');
+            const upgradeBtn = document.getElementById('upgradeNavBtn');
+            if(upgradeBtn) upgradeBtn.innerText = "⭐ Pro Active";
+        });
+        document.getElementById('closeUpgradeBtn')?.addEventListener('click', () => modalDiv.remove());
+    }
+
+    function showToast(msg) {
+        let existingToast = document.querySelector('.toast-notification');
+        if(existingToast) existingToast.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    // Tab switching
+    function switchTab(tabId) {
+        document.getElementById('dashboardView').classList.add('hidden');
+        document.getElementById('projectsView').classList.add('hidden');
+        document.getElementById('reportsView').classList.add('hidden');
+        if(tabId === 'dashboard') document.getElementById('dashboardView').classList.remove('hidden');
+        else if(tabId === 'projects') document.getElementById('projectsView').classList.remove('hidden');
+        else if(tabId === 'reports') document.getElementById('reportsView').classList.remove('hidden');
+        
+        document.querySelectorAll('.nav-link').forEach(btn => btn.classList.remove('active'));
+        const activeNav = Array.from(document.querySelectorAll('.nav-link')).find(btn => btn.dataset.tab === tabId);
+        if(activeNav) activeNav.classList.add('active');
+        if(tabId === 'dashboard') renderDashboard();
+    }
+
+    // Onboarding logic (skip & flow)
+    let onboardingStep = 0;
+    const stepsContent = [
+        `<div style="font-weight: 600; font-size: 1.4rem;">👋 Welcome to WorkFlowBoost</div>
+        <div class="form-group" style="margin-top:20px;"><label>What's your main role?</label><select id="roleSelect"><option>Agency owner</option><option>Project manager</option><option>Team member</option></select></div>
+        <div class="form-group"><label>Team size</label><select id="teamSizeSelect"><option>1-5</option><option>6-20</option><option>21-50</option><option>50+</option></select></div>`,
+        `<div><h3>📌 Invite your team (optional)</h3><input type="email" placeholder="colleague@agency.com" id="inviteEmail" style="width:100%; margin-top:12px;"><div style="margin-top: 16px;">or skip for now</div></div>`,
+        `<div><h3>✅ You're ready!</h3><p>We've created a demo project with tasks. Start exploring.</p><div style="background:#E9ECEF; padding: 12px; border-radius:8px;">💡 Tip: Try the inline timer on the priority task!</div></div>`
+    ];
+    function updateOnboardingUI() {
+        const stepDots = document.querySelectorAll('.step-dot');
+        stepDots.forEach((dot, idx) => {
+            if(idx === onboardingStep) dot.classList.add('active');
+            else dot.classList.remove('active');
+        });
+        const contentDiv = document.getElementById('onboardingStepContent');
+        if(contentDiv) contentDiv.innerHTML = stepsContent[onboardingStep];
+    }
+    function finishOnboarding() {
+        document.getElementById('onboardingModal')?.remove();
+        showToast("🎉 Onboarding complete! Dashboard personalized.");
+        renderDashboard();
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+        // Initial render
+        renderDashboard();
+        const startTimerBtn = document.getElementById('startTimerBtn');
+        const logTimeBtn = document.getElementById('logTimeBtn');
+        if(startTimerBtn) startTimerBtn.addEventListener('click', startTimer);
+        if(logTimeBtn) logTimeBtn.addEventListener('click', manualLogTime);
+        document.getElementById('viewAllTimeBtn')?.addEventListener('click', () => showToast("📋 All time logs: 12 entries (demo)"));
+        document.getElementById('upgradeNavBtn')?.addEventListener('click', showUpgradeModal);
+
+        // Tab listeners
+        document.querySelectorAll('.nav-link').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tab = btn.dataset.tab;
+                if(tab) switchTab(tab);
+            });
+        });
+        // Onboarding steps
+        const nextBtn = document.getElementById('nextOnboardingBtn');
+        const skipBtn = document.getElementById('skipOnboardingBtn');
+        if(nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if(onboardingStep < 2) {
+                    onboardingStep++;
+                    updateOnboardingUI();
+                } else {
+                    finishOnboarding();
+                }
+            });
+        }
+        if(skipBtn) skipBtn.addEventListener('click', finishOnboarding);
+        // Preload Demo data: timer reset is fine
+        // Ensure a secondary cta improvements
+        window.addEventListener('load', () => {
+            if(localStorage.getItem('wf_upgraded')) {
+                const upgradeBtn = document.getElementById('upgradeNavBtn');
+                if(upgradeBtn) upgradeBtn.innerText = "⭐ Pro Active";
+            }
+        });
+    });
+</script>
+</body>
+</html>
